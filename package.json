@@ -1,0 +1,13 @@
+{
+  "name": "shopping-cart-ui",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:remotes": "pnpm --filter catalog-mfe build && pnpm --filter cart-mfe build && pnpm --filter orders-mfe build",
+    "build:all": "pnpm build:remotes && pnpm --filter shell-app build",
+    "dev:shell": "pnpm --filter shell-app dev",
+    "preview:catalog": "pnpm --filter catalog-mfe preview --port 5171 --strictPort",
+    "preview:cart": "pnpm --filter cart-mfe preview --port 5172 --strictPort",
+    "preview:orders": "pnpm --filter orders-mfe preview --port 5173 --strictPort"
+  }
+}

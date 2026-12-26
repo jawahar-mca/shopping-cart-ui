@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-pages/
+dist-ssr/
+.env
+.env.*
+!.env.example
+*.token
+id_token.txt
+refresh_token.txt
+.DS_Store
+*.log

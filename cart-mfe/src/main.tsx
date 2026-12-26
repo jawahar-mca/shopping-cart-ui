@@ -1,0 +1,17 @@
+import React from "react";
+import ReactDOM from "react-dom/client";
+import CartApp from "./CartApp";
+
+const standaloneFetch = (path: string, options?: RequestInit) =>
+  fetch(`http://localhost:8080${path}`, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...options?.headers },
+  });
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <div style={{ padding: 24, background: "#f6f4ef", minHeight: "100vh" }}>
+      <CartApp apiFetch={standaloneFetch} />
+    </div>
+  </React.StrictMode>,
+);

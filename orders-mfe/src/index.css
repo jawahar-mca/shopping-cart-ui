@@ -1,0 +1,242 @@
+.orders-section {
+  width: 100%;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  color: #141413;
+}
+
+.orders-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.orders-eyebrow {
+  margin: 0 0 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #b85d3b;
+}
+
+.orders-title {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0;
+  color: #141413;
+  letter-spacing: -0.015em;
+}
+
+.btn-refresh {
+  border: 1px solid #d6cfc0;
+  background: #ffffff;
+  color: #141413;
+  border-radius: 999px;
+  padding: 0.48rem 1.05rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.btn-refresh:hover {
+  border-color: #141413;
+  background: #faf8f4;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.order-card {
+  background: #ffffff;
+  border: 1px solid #e4dfd4;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.order-card:hover {
+  border-color: #d6cfc0;
+  box-shadow: 0 12px 28px -18px rgba(20, 20, 19, 0.14);
+}
+
+.order-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.2rem 1.4rem;
+  background: #faf8f4;
+  border-bottom: 1px solid #eeeae1;
+}
+
+.order-number {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #141413;
+  letter-spacing: -0.01em;
+}
+
+.order-date {
+  font-size: 0.78rem;
+  color: #8a857b;
+  margin-top: 0.2rem;
+}
+
+.order-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.order-total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #141413;
+  font-variant-numeric: tabular-nums;
+}
+
+.status-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+}
+
+.status-success {
+  background: #eef5f0;
+  color: #1f5c3a;
+  border: 1px solid #cfe3d6;
+}
+
+.status-amber {
+  background: #fbf5e8;
+  color: #8a5a14;
+  border: 1px solid #ead7b1;
+}
+
+.status-danger {
+  background: #fbf0ee;
+  color: #9b2c2c;
+  border: 1px solid #eccbc6;
+}
+
+.status-neutral {
+  background: #f1eee8;
+  color: #5c5952;
+  border: 1px solid #ddd6c9;
+}
+
+.order-items-wrap {
+  overflow-x: auto;
+}
+
+.order-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 440px;
+}
+
+.order-items-table th,
+.order-items-table td {
+  padding: 0.85rem 1.4rem;
+  border-bottom: 1px solid #f2eee6;
+  text-align: left;
+  font-size: 0.86rem;
+  color: #141413;
+}
+
+.order-items-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.order-items-table th {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8a857b;
+}
+
+.item-name {
+  font-weight: 500;
+}
+
+.num-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.align-right {
+  text-align: right;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  padding: 0.78rem 1.05rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  background: #fbf0ee;
+  color: #9b2c2c;
+  border: 1px solid #eccbc6;
+}
+
+.banner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #9b2c2c;
+  flex-shrink: 0;
+}
+
+.orders-empty {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background: #ffffff;
+  border: 1px dashed #d6cfc0;
+  border-radius: 16px;
+}
+
+.empty-title {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.75rem;
+  margin: 0 0 0.4rem;
+  color: #141413;
+}
+
+.empty-subtitle {
+  margin: 0 auto;
+  max-width: 400px;
+  font-size: 0.88rem;
+  color: #5c5952;
+}
+
+.orders-skeleton {
+  height: 220px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #efeae0 25%, #f7f4ed 50%, #efeae0 75%);
+  background-size: 200% 100%;
+  animation: orders-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes orders-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
