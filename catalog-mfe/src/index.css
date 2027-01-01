@@ -20,8 +20,15 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-bottom: 1.5rem;
+}
+
+.catalog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .catalog-eyebrow {
@@ -48,7 +55,28 @@
   font-weight: 500;
   color: #8a857b;
   font-variant-numeric: tabular-nums;
-  padding-bottom: 0.35rem;
+}
+
+.btn-accent {
+  background: #b85d3b;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.56rem 1.15rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: #9e4b2d;
+  transform: translateY(-1px);
+}
+
+.btn-accent:disabled {
+  background: #c8c2b6;
+  cursor: not-allowed;
 }
 
 .catalog-toolbar {
@@ -116,9 +144,7 @@
   padding: 0.5rem 0.95rem 0.5rem 2.3rem;
   font-size: 0.84rem;
   font-family: inherit;
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .search-input::placeholder {
@@ -133,7 +159,7 @@
 
 .catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
   gap: 1.4rem;
 }
 
@@ -271,10 +297,7 @@
   font-weight: 600;
   letter-spacing: 0.01em;
   cursor: pointer;
-  transition:
-    background 0.18s ease,
-    transform 0.16s ease,
-    box-shadow 0.18s ease;
+  transition: background 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -303,6 +326,212 @@
 .btn-secondary:hover {
   border-color: #141413;
   background: #f6f4ef;
+}
+
+/* Inline admin & stock bar */
+.product-admin {
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed #e4dfd4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stock-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.stock-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8a857b;
+}
+
+.stock-input {
+  width: 58px;
+  border: 1px solid #ddd6c9;
+  border-radius: 8px;
+  padding: 0.28rem 0.45rem;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  background: #faf8f4;
+  color: #141413;
+}
+
+.stock-input:focus {
+  outline: none;
+  border-color: #b85d3b;
+  background: #ffffff;
+}
+
+.btn-stock-save {
+  border: 1px solid #1f5c3a;
+  background: #eef5f0;
+  color: #1f5c3a;
+  border-radius: 999px;
+  padding: 0.26rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-stock-save:disabled {
+  border-color: #e4dfd4;
+  background: #f6f4ef;
+  color: #a39e93;
+  cursor: not-allowed;
+}
+
+.admin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-admin-edit,
+.btn-admin-delete {
+  border-radius: 999px;
+  padding: 0.26rem 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-admin-edit {
+  border: 1px solid #d6cfc0;
+  background: #ffffff;
+  color: #141413;
+}
+
+.btn-admin-edit:hover:not(:disabled) {
+  border-color: #141413;
+  background: #faf8f4;
+}
+
+.btn-admin-delete {
+  border: 1px solid #eccbc6;
+  background: transparent;
+  color: #9b2c2c;
+}
+
+.btn-admin-delete:hover:not(:disabled) {
+  background: #fbf0ee;
+}
+
+/* Add/Edit Product Modal */
+.catalog-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(20, 20, 19, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.catalog-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  background: #ffffff;
+  border: 1px solid #e4dfd4;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 28px 60px -20px rgba(20, 20, 19, 0.35);
+}
+
+.catalog-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid #e4dfd4;
+  background: #faf8f4;
+  color: #141413;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.catalog-modal-title {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 2rem;
+  font-weight: 400;
+  margin: 0 0 1.25rem;
+  color: #141413;
+}
+
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.form-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+@media (max-width: 520px) {
+  .form-row-two {
+    grid-template-columns: 1fr;
+  }
+}
+
+.product-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #5c5952;
+}
+
+.product-field input,
+.product-field textarea {
+  border: 1px solid #d6cfc0;
+  border-radius: 10px;
+  padding: 0.58rem 0.8rem;
+  font-size: 0.86rem;
+  font-family: inherit;
+  color: #141413;
+  background: #ffffff;
+}
+
+.product-field input:focus,
+.product-field textarea:focus {
+  outline: none;
+  border-color: #b85d3b;
+  box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.12);
+}
+
+.product-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: #5c5952;
+  cursor: pointer;
+}
+
+.product-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
 }
 
 .status-banner,

@@ -7,7 +7,7 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<number | null>(null);
+  const [busyProductId, setBusyProductId] = useState<number | null>(null);
   const [checkingOut, setCheckingOut] = useState(false);
 
   const loadCart = useCallback(async () => {
@@ -55,15 +55,34 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
     [items],
   );
 
-  const updateQuantity = async (item: CartItem, nextQty: number) => {
-    if (nextQty <= 0) {
-      await removeItem(item.id);
-      return;
-    }
-    setBusyId(item.id);
+  const removeItem = async (productId: number) => {
+    setBusyProductId(productId);
     setError(null);
     try {
-      const res = await apiFetch(`/api/cart/items/${item.id}`, {
+      const res = await apiFetch(`/api/cart/items/${productId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to remove item (HTTP ${res.status})`);
+      }
+      setItems((prev) => prev.filter((row) => row.productId !== productId));
+      window.dispatchEvent(new CustomEvent("shopcart:updated"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to remove item");
+    } finally {
+      setBusyProductId(null);
+    }
+  };
+
+  const updateQuantity = async (item: CartItem, nextQty: number) => {
+    if (nextQty <= 0) {
+      await removeItem(item.productId);
+      return;
+    }
+    setBusyProductId(item.productId);
+    setError(null);
+    try {
+      const res = await apiFetch(`/api/cart/items/${item.productId}`, {
         method: "PUT",
         body: JSON.stringify({ quantity: nextQty }),
       });
@@ -72,7 +91,9 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
       }
       setItems((prev) =>
         prev.map((row) =>
-          row.id === item.id ? { ...row, quantity: nextQty } : row,
+          row.productId === item.productId
+            ? { ...row, quantity: nextQty }
+            : row,
         ),
       );
       window.dispatchEvent(new CustomEvent("shopcart:updated"));
@@ -81,30 +102,12 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
         err instanceof Error ? err.message : "Unable to update quantity",
       );
     } finally {
-      setBusyId(null);
-    }
-  };
-
-  const removeItem = async (id: number) => {
-    setBusyId(id);
-    setError(null);
-    try {
-      const res = await apiFetch(`/api/cart/items/${id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) {
-        throw new Error(`Failed to remove item (HTTP ${res.status})`);
-      }
-      setItems((prev) => prev.filter((row) => row.id !== id));
-      window.dispatchEvent(new CustomEvent("shopcart:updated"));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to remove item");
-    } finally {
-      setBusyId(null);
+      setBusyProductId(null);
     }
   };
 
   const clearCart = async () => {
+    if (!window.confirm("Clear all items from your bag?")) return;
     setCheckingOut(true);
     setError(null);
     try {
@@ -178,7 +181,7 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
             disabled={checkingOut}
             onClick={() => void clearCart()}
           >
-            Clear Bag
+            Clear Cart
           </button>
         )}
       </div>
@@ -220,9 +223,9 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
                 {items.map((item) => {
                   const lineTotal =
                     Number(item.unitPrice) * Number(item.quantity);
-                  const isBusy = busyId === item.id;
+                  const isBusy = busyProductId === item.productId;
                   return (
-                    <tr key={item.id}>
+                    <tr key={item.productId}>
                       <td>
                         <div className="item-name">{item.productName}</div>
                         <div className="item-meta">
@@ -267,7 +270,7 @@ export default function CartApp({ apiFetch, onCheckoutSuccess }: CartAppProps) {
                           type="button"
                           className="btn-danger"
                           disabled={isBusy}
-                          onClick={() => void removeItem(item.id)}
+                          onClick={() => void removeItem(item.productId)}
                         >
                           Remove
                         </button>

@@ -2,18 +2,31 @@ import { useCallback, useEffect, useState } from "react";
 import "./index.css";
 import type { OrderRecord, OrdersAppProps } from "./types";
 
+const ORDER_STATUSES = [
+  "PLACED",
+  "CONFIRMED",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+] as const;
+
 function getStatusClass(status?: string): string {
-  const normalized = (status || "CONFIRMED").toUpperCase();
-  if (["COMPLETED", "DELIVERED", "CONFIRMED", "PAID"].includes(normalized)) {
+  const normalized = (status || "PLACED").toUpperCase();
+  if (["COMPLETED", "DELIVERED", "CONFIRMED", "PAID", "SHIPPED"].includes(normalized)) {
     return "status-pill status-success";
   }
-  if (["PENDING", "PROCESSING", "CREATED"].includes(normalized)) {
+  if (["PLACED", "PENDING", "PROCESSING", "CREATED"].includes(normalized)) {
     return "status-pill status-amber";
   }
   if (["CANCELLED", "FAILED", "REFUNDED"].includes(normalized)) {
     return "status-pill status-danger";
   }
   return "status-pill status-neutral";
+}
+
+function canCancelOrder(status?: string): boolean {
+  const normalized = (status || "PLACED").toUpperCase();
+  return normalized === "PLACED" || normalized === "CONFIRMED";
 }
 
 function formatDate(value?: string): string {
@@ -42,6 +55,9 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyOrderId, setBusyOrderId] = useState<number | null>(null);
+  const [statusDrafts, setStatusDrafts] = useState<Record<number, string>>({});
 
   const loadOrders = useCallback(async () => {
     setLoading(true);
@@ -57,7 +73,13 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
         throw new Error(`Failed to load orders (HTTP ${res.status})`);
       }
       const data = await res.json();
-      setOrders(Array.isArray(data) ? data : []);
+      const list: OrderRecord[] = Array.isArray(data) ? data : [];
+      setOrders(list);
+      const nextDrafts: Record<number, string> = {};
+      for (const order of list) {
+        nextDrafts[order.id] = (order.status || "PLACED").toUpperCase();
+      }
+      setStatusDrafts(nextDrafts);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to load orders");
     } finally {
@@ -68,6 +90,84 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
   useEffect(() => {
     void loadOrders();
   }, [loadOrders]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const handleCancelOrder = async (order: OrderRecord) => {
+    const label = order.orderNumber || `Order #${order.id}`;
+    if (!window.confirm(`Cancel ${label}? This action cannot be undone.`)) {
+      return;
+    }
+    setBusyOrderId(order.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await apiFetch(`/api/orders/${order.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to cancel order (HTTP ${res.status})`);
+      }
+      setOrders((prev) =>
+        prev.map((row) =>
+          row.id === order.id ? { ...row, status: "CANCELLED" } : row,
+        ),
+      );
+      setStatusDrafts((prev) => ({ ...prev, [order.id]: "CANCELLED" }));
+      setNotice(`${label} has been cancelled.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to cancel order");
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
+
+  const handleUpdateStatus = async (order: OrderRecord) => {
+    const nextStatus = (
+      statusDrafts[order.id] ||
+      order.status ||
+      "PLACED"
+    ).toUpperCase();
+    const label = order.orderNumber || `Order #${order.id}`;
+    setBusyOrderId(order.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await apiFetch(`/api/orders/${order.id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to update status (HTTP ${res.status})`);
+      }
+      let updatedStatus = nextStatus;
+      try {
+        const payload = await res.json();
+        if (payload && typeof payload.status === "string") {
+          updatedStatus = payload.status.toUpperCase();
+        }
+      } catch {
+        // 204 No Content or empty body
+      }
+      setOrders((prev) =>
+        prev.map((row) =>
+          row.id === order.id ? { ...row, status: updatedStatus } : row,
+        ),
+      );
+      setStatusDrafts((prev) => ({ ...prev, [order.id]: updatedStatus }));
+      setNotice(`${label} updated to ${updatedStatus}.`);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Unable to update order status",
+      );
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -95,9 +195,15 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
         </button>
       </div>
 
+      {notice && (
+        <div className="status-banner" role="status">
+          <span className="banner-dot banner-dot-success" />
+          {notice}
+        </div>
+      )}
       {error && (
         <div className="error-banner" role="alert">
-          <span className="banner-dot" />
+          <span className="banner-dot banner-dot-error" />
           {error}
         </div>
       )}
@@ -114,8 +220,17 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
         <div className="orders-list">
           {orders.map((order) => {
             const total = computeTotal(order);
+            const currentStatus = (order.status || "PLACED").toUpperCase();
+            const isCancelled = currentStatus === "CANCELLED";
+            const isBusy = busyOrderId === order.id;
+            const draftStatus = statusDrafts[order.id] || currentStatus;
+            const statusChanged = draftStatus !== currentStatus;
+
             return (
-              <article key={order.id} className="order-card">
+              <article
+                key={order.id}
+                className={`order-card ${isCancelled ? "order-card-cancelled" : ""}`}
+              >
                 <div className="order-card-header">
                   <div>
                     <div className="order-number">
@@ -126,8 +241,8 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
                     </div>
                   </div>
                   <div className="order-header-right">
-                    <span className={getStatusClass(order.status)}>
-                      {order.status || "CONFIRMED"}
+                    <span className={getStatusClass(currentStatus)}>
+                      {currentStatus}
                     </span>
                     <span className="order-total">${total.toFixed(2)}</span>
                   </div>
@@ -146,7 +261,11 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
                       </thead>
                       <tbody>
                         {order.items.map((item, idx) => (
-                          <tr key={item.id ?? `${order.id}-${item.productId}-${idx}`}>
+                          <tr
+                            key={
+                              item.id ?? `${order.id}-${item.productId}-${idx}`
+                            }
+                          >
                             <td className="item-name">{item.productName}</td>
                             <td className="num-cell">{item.quantity}</td>
                             <td className="num-cell">
@@ -164,6 +283,54 @@ export default function OrdersApp({ apiFetch }: OrdersAppProps) {
                     </table>
                   </div>
                 )}
+
+                <div className="order-card-footer">
+                  <div className="status-control">
+                    <label
+                      htmlFor={`status-${order.id}`}
+                      className="status-control-label"
+                    >
+                      Status
+                    </label>
+                    <select
+                      id={`status-${order.id}`}
+                      className="status-select"
+                      value={draftStatus}
+                      disabled={isBusy}
+                      onChange={(e) =>
+                        setStatusDrafts((prev) => ({
+                          ...prev,
+                          [order.id]: e.target.value,
+                        }))
+                      }
+                    >
+                      {ORDER_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="btn-status-update"
+                      disabled={isBusy || !statusChanged}
+                      onClick={() => void handleUpdateStatus(order)}
+                    >
+                      Update
+                    </button>
+                  </div>
+
+                  {canCancelOrder(currentStatus) && (
+                    <button
+                      type="button"
+                      className="btn-cancel-order"
+                      disabled={isBusy}
+                      onClick={() => void handleCancelOrder(order)}
+                    >
+                      {isBusy ? "Cancelling..." : "Cancel Order"}
+                    </button>
+                  )}
+                </div>
               </article>
             );
           })}
